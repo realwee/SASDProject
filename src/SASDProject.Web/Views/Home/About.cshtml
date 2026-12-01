@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "เกี่ยวกับระบบ";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h3">เกี่ยวกับระบบ SASD Webboard</h1>
+        <p class="text-secondary">Final Project รายวิชา Software Architecture and System Design (โจทย์ C: Webboard App แนว Reddit / Pantip)</p>
+
+        <h2 class="h5 mt-4">สถาปัตยกรรมแบบ Layered Architecture</h2>
+        <div class="row g-3 my-2 text-center">
+            <div class="col-md-4">
+                <div class="layer-box border rounded-3 p-3 h-100">
+                    <i class="bi bi-window display-6 text-primary"></i>
+                    <h3 class="h6 mt-2">Presentation Layer</h3>
+                    <p class="small mb-0">ASP.NET Core MVC<br />Razor Views + Bootstrap 5<br /><code>SASDProject.Web</code></p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="layer-box border rounded-3 p-3 h-100">
+                    <i class="bi bi-cpu display-6 text-success"></i>
+                    <h3 class="h6 mt-2">Domain Layer (Business Logic)</h3>
+                    <p class="small mb-0">ASP.NET Core Web API (REST)<br />Services + JWT<br /><code>SASDProject.Api</code></p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="layer-box border rounded-3 p-3 h-100">
+                    <i class="bi bi-database display-6 text-warning"></i>
+                    <h3 class="h6 mt-2">Data Access Layer</h3>
+                    <p class="small mb-0">Entity Framework Core<br />Repositories + PostgreSQL<br /><code>SASDProject.DataAccess</code></p>
+                </div>
+            </div>
+        </div>
+        <p class="small text-muted">หน้าเว็บ (MVC) ไม่ได้เชื่อมต่อฐานข้อมูลโดยตรง ทุกการอ่าน/เขียนข้อมูลส่งผ่าน REST API ด้วย HttpClient
+            ดูและทดลอง API ได้ที่ <a href="/swagger" target="_blank">/swagger</a></p>
+
+        <h2 class="h5 mt-4">ฟีเจอร์</h2>
+        <ul>
+            <li>ตั้งกระทู้ อ่าน แก้ไข ลบ (CRUD) พร้อมหัวข้อ เนื้อหา ชื่อผู้ตั้ง และวันเวลา</li>
+            <li>แสดงความเห็น และตอบกลับความเห็นซ้อนกันได้หลายชั้น (Nested Comment / Self-Referencing)</li>
+            <li>ติดแท็กให้กระทู้ และกดแท็กเพื่อกรองกระทู้ (Many-to-Many)</li>
+            <li>แยกห้อง/หมวดหมู่ของกระทู้ (One-to-Many)</li>
+            <li>สมัครสมาชิก / เข้าสู่ระบบ (JWT + Cookie), สิทธิ์เจ้าของกระทู้และผู้ดูแลระบบ (ปักหมุดกระทู้)</li>
+            <li>ค้นหากระทู้ แบ่งหน้า และนับยอดผู้เข้าชม</li>
+        </ul>
+
+        <h2 class="h5 mt-4">บัญชีทดลอง (รหัสผ่าน <code>Demo@1234</code>)</h2>
+        <table class="table table-sm w-auto">
+            <thead><tr><th>ชื่อผู้ใช้</th><th>บทบาท</th></tr></thead>
+            <tbody>
+                <tr><td><code>admin</code></td><td>ผู้ดูแลระบบ (แก้ไข/ลบ/ปักหมุดได้ทุกกระทู้)</td></tr>
+                <tr><td><code>somchai</code>, <code>suda</code>, <code>nattapong</code></td><td>สมาชิก</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>

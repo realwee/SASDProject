@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Api + Web (Webboard)",
+    "Projects": [
+      {
+        "Path": "src\\SASDProject.Api\\SASDProject.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "src\\SASDProject.Web\\SASDProject.Web.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      }
+    ]
+  }
+]

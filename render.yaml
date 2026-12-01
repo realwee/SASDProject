@@ -1,0 +1,14 @@
+# Render Blueprint (ไม่บังคับใช้): กด New → Blueprint บน Render แล้วเลือก repo นี้ จะสร้าง Web Service ให้อัตโนมัติ
+services:
+  - type: web
+    name: sasd-webboard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ConnectionStrings__DefaultConnection
+        sync: false          # ให้กรอก Connection String ของ Neon เองตอนสร้าง (ไม่เก็บลง GitHub)
+      - key: Jwt__Key
+        generateValue: true  # ให้ Render สุ่ม Secret Key ยาว ๆ ให้อัตโนมัติ

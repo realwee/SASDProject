@@ -1,8 +1,56 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model TopicListViewModel
+@{
+    ViewData["Title"] = Model.Room?.Name ?? (Model.Tag != null ? $"#{Model.Tag}" : "หน้าแรก");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@* ส่วนหัว: เปลี่ยนตามว่ากำลังดูห้องไหน / แท็กไหน / ค้นหาอะไร *@
+<div class="page-hero rounded-3 p-4 mb-4 shadow-sm">
+    @if (Model.Room != null)
+    {
+        <h1 class="h3 mb-1"><i class="bi @(Model.Room.Icon ?? "bi-folder")"></i> @Model.Room.Name</h1>
+        <p class="mb-3 opacity-75">@Model.Room.Description</p>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a href="/topics/create?roomId=@Model.Room.Id" class="btn btn-warning btn-sm fw-semibold"><i class="bi bi-pencil-square"></i> ตั้งกระทู้ในห้องนี้</a>
+        }
+    }
+    else if (Model.Tag != null)
+    {
+        <h1 class="h3 mb-1"><i class="bi bi-tag"></i> กระทู้ที่ติดแท็ก #@Model.Tag</h1>
+        <p class="mb-0 opacity-75">พบ @Model.Topics.TotalCount กระทู้</p>
+    }
+    else
+    {
+        <h1 class="h3 mb-1">ยินดีต้อนรับสู่ SASD Webboard</h1>
+        <p class="mb-3 opacity-75">พื้นที่พูดคุย แลกเปลี่ยนความรู้ ถามตอบทุกเรื่อง แยกตามห้องและแท็ก</p>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a href="/account/register" class="btn btn-warning btn-sm fw-semibold me-2">สมัครสมาชิกฟรี</a>
+            <span class="small opacity-75">หรือทดลองด้วยบัญชี <code class="text-white">somchai</code> / <code class="text-white">Demo@1234</code></span>
+        }
+    }
 </div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Search))
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>ผลการค้นหา "<strong>@Model.Search</strong>" พบ @Model.Topics.TotalCount กระทู้</div>
+        <a href="@Context.Request.Path" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x"></i> ล้างการค้นหา</a>
+    </div>
+}
+
+@if (Model.Topics.Items.Count == 0)
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox display-4"></i>
+        <p class="mt-2">ยังไม่มีกระทู้ในส่วนนี้</p>
+    </div>
+}
+else
+{
+    @foreach (var topic in Model.Topics.Items)
+    {
+        <partial name="_TopicCard" model="topic" />
+    }
+    <partial name="_Pagination" model="Model" />
+}

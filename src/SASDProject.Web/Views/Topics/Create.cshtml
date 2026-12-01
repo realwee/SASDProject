@@ -1,0 +1,20 @@
+@model TopicFormViewModel
+@{
+    ViewData["Title"] = "ตั้งกระทู้ใหม่";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-4"><i class="bi bi-pencil-square"></i> ตั้งกระทู้ใหม่</h1>
+        <form method="post" action="/topics/create">
+            @Html.AntiForgeryToken()
+            <partial name="_TopicForm" model="Model" />
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> ตั้งกระทู้</button>
+            <a href="/" class="btn btn-outline-secondary ms-2">ยกเลิก</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

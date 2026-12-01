@@ -49,35 +49,45 @@ flowchart TB
 SASDProject/
 ├── SASDProject.sln                      ← Solution หลัก (เปิดใน Visual Studio 2026)
 ├── global.json                          ← บังคับใช้ .NET 10 SDK
+├── SASDProject.slnLaunch                ← Launch Profile ของ VS: รัน Api + Web พร้อมกันด้วยปุ่มเดียว
+├── global.json                          ← บังคับใช้ .NET 10 SDK
+├── Dockerfile / .dockerignore           ← สำหรับ Deploy (ขั้นตอนที่ 5)
+├── docker/start.sh                      ← สคริปต์รัน Api + Web ใน Container เดียว
+├── render.yaml                          ← Render Blueprint (ไม่บังคับ)
 ├── .config/dotnet-tools.json            ← เครื่องมือ dotnet-ef (สำหรับ Migration)
-├── docs/                                ← เอกสารประกอบรายงาน
-│   ├── 01-architecture.md
-│   ├── 02-database-design.md
+├── docs/                                ← เอกสารประกอบรายงาน (01–06)
 │   └── database/schema.sql              ← SQL ที่ EF Core สร้างจริง
 └── src/
     ├── SASDProject.Shared/              ← DTOs ที่ใช้ร่วมกันระหว่าง Web กับ Api
-    │   └── Dtos/                          (สร้างในขั้นตอนที่ 4)
+    │   └── Dtos/                          Auth, Room, Tag, Topic, Comment, PagedResult
     │
     ├── SASDProject.DataAccess/          ← Data Access Layer (EF Core + Npgsql)
     │   ├── Entities/                      User, Room, Topic, Comment, Tag, TopicTag
     │   ├── Configurations/                Fluent API แยกไฟล์ต่อ Entity
+    │   ├── Models/                        ผลลัพธ์ Query (เช่น Room + จำนวนกระทู้) และ TopicFilter
+    │   ├── Repositories/                  IUserRepository, IRoomRepository, ITopicRepository, ...
+    │   ├── Migrations/                    InitialCreate (สร้างตารางทั้งหมด)
+    │   ├── Seed/DataSeeder.cs             ข้อมูลตัวอย่าง: ผู้ใช้ 4, ห้อง 4, แท็ก 6, กระทู้ 8, ความเห็น 12
     │   ├── AppDbContext.cs                DbContext + เติม CreatedAt/UpdatedAt อัตโนมัติ
     │   ├── AppDbContextFactory.cs         สำหรับคำสั่ง dotnet ef ตอน Design-time
-    │   ├── DependencyInjection.cs         AddDataAccess() สำหรับลงทะเบียน DbContext
-    │   ├── Migrations/                    (สร้างในขั้นตอนที่ 3)
-    │   ├── Seed/                          (สร้างในขั้นตอนที่ 3)
-    │   └── Repositories/                  (สร้างในขั้นตอนที่ 4)
+    │   └── DependencyInjection.cs         AddDataAccess(): ลงทะเบียน DbContext + Repositories
     │
     ├── SASDProject.Api/                 ← Domain Layer (ASP.NET Core Web API)
-    │   ├── Controllers/                   REST API: /api/rooms, /api/topics, ...
-    │   ├── Services/                      Business Logic
-    │   └── Program.cs                     DI, Swagger, CORS, Auto-Migrate
+    │   ├── Controllers/                   Auth, Rooms, Tags, Topics, Comments
+    │   ├── Services/                      Business Logic + Mapper (Entity → DTO)
+    │   ├── Exceptions/                    NotFound / Forbidden / Conflict / BadRequest / Unauthorized
+    │   ├── Infrastructure/                GlobalExceptionHandler, ConnectionStringHelper, Claims
+    │   ├── Settings/JwtSettings.cs
+    │   └── Program.cs                     DI, JWT, Swagger, CORS, Auto-Migrate + Seed
     │
     └── SASDProject.Web/                 ← Presentation Layer (ASP.NET Core MVC)
-        ├── Controllers/                   MVC Controllers (เรียก ApiClient)
-        ├── Services/ApiClient.cs          ตัวเรียก REST API ด้วย HttpClient
+        ├── Controllers/                   Home, Topics, Comments, Account
+        ├── Services/                      IWebboardApiClient (HttpClient), BearerTokenHandler
+        ├── Infrastructure/                ApiExceptionFilter, ApiProxyMiddleware, ThaiTime
+        ├── ViewComponents/                Sidebar (ห้อง + แท็กยอดนิยม)
+        ├── Models/                        ViewModels ของแต่ละหน้า
         ├── Views/                         Razor Views + Bootstrap 5
-        └── wwwroot/                       CSS / JS / รูปภาพ
+        └── wwwroot/                       CSS / JS / Bootstrap
 ```
 
 ## 1.3 Project References (ใครอ้างอิงใคร)
@@ -89,18 +99,43 @@ SASDProject/
 | `SASDProject.Api` | ASP.NET Core Web API | DataAccess, Shared | REST API + Business Logic |
 | `SASDProject.Web` | ASP.NET Core MVC | Shared | หน้าเว็บ เรียก Api ผ่าน HTTP |
 
-## 1.4 NuGet Packages ที่ใช้ (ณ ขั้นตอนที่ 1–2)
+## 1.4 NuGet Packages ที่ใช้
 
 | โปรเจกต์ | Package | Version | ใช้ทำอะไร |
 |---|---|---|---|
 | DataAccess | `Npgsql.EntityFrameworkCore.PostgreSQL` | 10.0.4 | EF Core Provider สำหรับ PostgreSQL |
 | DataAccess | `EFCore.NamingConventions` | 10.0.1 | ตั้งชื่อตาราง/คอลัมน์เป็น snake_case |
 | DataAccess | `Microsoft.EntityFrameworkCore.Design` | 10.0.15 | ให้คำสั่ง `dotnet ef` ทำงานได้ |
-| Api | `Microsoft.AspNetCore.OpenApi` | 10.0.15 | สร้างเอกสาร OpenAPI (Swagger เพิ่มในขั้นตอนที่ 3) |
+| Api | `Swashbuckle.AspNetCore` | 10.3.1 | Swagger UI สำหรับทดสอบ/เดโม่ REST API |
+| Api | `Microsoft.AspNetCore.Authentication.JwtBearer` | 10.0.15 | ตรวจสอบ JWT Token |
+| Web | (ไม่มีเพิ่ม) | | ใช้ HttpClient, Cookie Auth และ Bootstrap 5 ที่มากับ Template |
 
 > เลือก **.NET 10 (LTS)** เพราะเป็นเวอร์ชัน Long-Term Support ที่ Visual Studio 2026 รองรับเต็มรูปแบบ และมี Docker image อย่างเป็นทางการสำหรับ Deploy ขึ้น Render.com (ถ้าต้องการใช้ .NET 11 ให้เปลี่ยน `TargetFramework` เป็น `net11.0` และอัปเกรดแพ็กเกจ EF Core/Npgsql เป็นเวอร์ชัน 11 ให้ตรงกัน)
 
 ## 1.5 การรันและการ Deploy
 
-- **ตอนพัฒนาใน Visual Studio 2026**: คลิกขวาที่ Solution → *Configure Startup Projects…* → เลือก *Multiple startup projects* แล้วตั้ง `SASDProject.Api` และ `SASDProject.Web` เป็น **Start** ทั้งคู่ ฝั่ง Web จะเรียก Api ผ่าน URL ที่ตั้งไว้ใน `appsettings.json` (`ApiSettings:BaseUrl`)
-- **ตอน Deploy ขึ้น Render.com**: Dockerfile ตัวเดียวจะ build ทั้ง 2 โปรเจกต์ และรัน Api (ภายใน container ที่ `localhost`) คู่กับ Web (เปิดสู่ภายนอก) ใน container เดียว จึงใช้ Web Service ฟรีของ Render แค่ 1 ตัว และได้ URL สาธารณะ 1 ลิงก์ (รายละเอียดในขั้นตอนที่ 5)
+- **ตอนพัฒนาใน Visual Studio 2026**: เลือก Launch Profile **"Api + Web (Webboard)"** (มาจากไฟล์ `SASDProject.slnLaunch`) แล้วกด ▶ ทั้ง 2 โปรเจกต์จะรันพร้อมกัน ฝั่ง Web เรียก Api ผ่าน URL ใน `appsettings.json` (`ApiSettings:BaseUrl`)
+- **ตอน Deploy ขึ้น Render.com**: Dockerfile ตัวเดียวจะ build ทั้ง 2 โปรเจกต์ และรัน Api (ภายใน container ที่ `localhost`) คู่กับ Web (เปิดสู่ภายนอก) ใน container เดียว จึงใช้ Web Service ฟรีของ Render แค่ 1 ตัว และได้ URL สาธารณะ 1 ลิงก์ (รายละเอียดใน [05-deploy-guide.md](05-deploy-guide.md))
+
+## 1.6 ลำดับการทำงานของ Request (ตัวอย่าง: ตอบกลับความเห็น)
+
+```mermaid
+sequenceDiagram
+    actor U as ผู้ใช้
+    participant W as Web (MVC)
+    participant A as Api (REST)
+    participant S as CommentService
+    participant R as CommentRepository
+    participant D as PostgreSQL
+    U->>W: POST /comments/create (topicId, parentCommentId, content)
+    W->>W: อ่าน JWT จาก Cookie (BearerTokenHandler)
+    W->>A: POST /api/topics/{id}/comments + Bearer Token
+    A->>A: ตรวจ JWT + Validate DTO
+    A->>S: CreateAsync(...)
+    S->>R: ตรวจว่ากระทู้และความเห็นแม่มีอยู่จริง
+    R->>D: SELECT
+    S->>R: AddAsync(comment) + SaveChanges
+    R->>D: INSERT INTO comments
+    A-->>W: 201 Created (CommentDto)
+    W-->>U: Redirect /topics/{id}#comment-{newId}
+```

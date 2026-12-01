@@ -1,4 +1,7 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+// เมื่อกดปุ่ม "ตอบกลับ" หรือ "แก้ไข" ให้โฟกัสที่ช่องพิมพ์ทันที
+document.addEventListener('shown.bs.collapse', function (event) {
+    const textarea = event.target.querySelector('textarea');
+    if (textarea) {
+        textarea.focus();
+    }
+});

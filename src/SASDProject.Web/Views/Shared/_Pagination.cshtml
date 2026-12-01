@@ -1,0 +1,30 @@
+@model TopicListViewModel
+@{
+    var topics = Model.Topics;
+    // สร้างลิงก์หน้าโดยคง Query String เดิม (search) ไว้ และคง path เดิม (/rooms/x หรือ /tags/x)
+    string PageUrl(int page)
+    {
+        var path = Context.Request.Path.Value ?? "/";
+        var query = new List<string> { $"page={page}" };
+        if (!string.IsNullOrEmpty(Model.Search)) query.Add($"search={Uri.EscapeDataString(Model.Search)}");
+        return $"{path}?{string.Join("&", query)}";
+    }
+}
+
+@if (topics.TotalPages > 1)
+{
+    <nav aria-label="แบ่งหน้า">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(topics.HasPrevious ? "" : "disabled")">
+                <a class="page-link" href="@PageUrl(topics.Page - 1)">&laquo; ก่อนหน้า</a>
+            </li>
+            @for (var i = 1; i <= topics.TotalPages; i++)
+            {
+                <li class="page-item @(i == topics.Page ? "active" : "")"><a class="page-link" href="@PageUrl(i)">@i</a></li>
+            }
+            <li class="page-item @(topics.HasNext ? "" : "disabled")">
+                <a class="page-link" href="@PageUrl(topics.Page + 1)">ถัดไป &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}

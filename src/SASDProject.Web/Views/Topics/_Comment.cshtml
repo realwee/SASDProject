@@ -1,0 +1,80 @@
+@model CommentDto
+@{
+    // ความลึกของความเห็น (0 = ความเห็นหลัก) ใช้จำกัดการเยื้องไม่ให้ลึกเกินไปบนจอมือถือ
+    var depth = ViewData["Depth"] as int? ?? 0;
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+    var canModify = User.CanModify(Model.AuthorId);
+}
+
+<div id="comment-@Model.Id" class="comment @(depth > 0 ? "comment-reply" : "card shadow-sm mb-3")">
+    <div class="@(depth > 0 ? "py-2" : "card-body")">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <div class="small">
+                <span class="fw-semibold"><i class="bi bi-person-circle"></i> @Model.AuthorName</span>
+                <span class="text-muted ms-2" title="@ThaiTime.Format(Model.CreatedAt)">@ThaiTime.Relative(Model.CreatedAt)</span>
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <span class="text-muted fst-italic ms-1">(แก้ไขแล้ว)</span>
+                }
+            </div>
+            <span class="text-muted small">#@Model.Id</span>
+        </div>
+
+        <div class="comment-content mb-2">@Model.Content</div>
+
+        <div class="d-flex flex-wrap gap-3 small">
+            @if (isLoggedIn)
+            {
+                <a class="text-decoration-none" data-bs-toggle="collapse" href="#reply-@Model.Id" role="button"><i class="bi bi-reply"></i> ตอบกลับ</a>
+            }
+            @if (canModify)
+            {
+                <a class="text-decoration-none" data-bs-toggle="collapse" href="#edit-@Model.Id" role="button"><i class="bi bi-pencil"></i> แก้ไข</a>
+                <form method="post" action="/comments/@Model.Id/delete" class="d-inline"
+                      onsubmit="return confirm('ยืนยันการลบความเห็นนี้? ความเห็นที่ตอบกลับทั้งหมดจะถูกลบด้วย');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="topicId" value="@Model.TopicId" />
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none"><i class="bi bi-trash"></i> ลบ</button>
+                </form>
+            }
+        </div>
+
+        @* ฟอร์มตอบกลับ (ซ่อนไว้ กดปุ่ม "ตอบกลับ" เพื่อแสดง) *@
+        @if (isLoggedIn)
+        {
+            <div class="collapse mt-2" id="reply-@Model.Id">
+                <form method="post" action="/comments/create">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="topicId" value="@Model.TopicId" />
+                    <input type="hidden" name="parentCommentId" value="@Model.Id" />
+                    <textarea name="content" class="form-control form-control-sm mb-2" rows="2" maxlength="5000" required placeholder="ตอบกลับ @Model.AuthorName..."></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm">ส่งคำตอบ</button>
+                </form>
+            </div>
+        }
+
+        @* ฟอร์มแก้ไขความเห็น *@
+        @if (canModify)
+        {
+            <div class="collapse mt-2" id="edit-@Model.Id">
+                <form method="post" action="/comments/@Model.Id/edit">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="topicId" value="@Model.TopicId" />
+                    <textarea name="content" class="form-control form-control-sm mb-2" rows="3" maxlength="5000" required>@Model.Content</textarea>
+                    <button type="submit" class="btn btn-success btn-sm">บันทึกการแก้ไข</button>
+                </form>
+            </div>
+        }
+
+        @* ความเห็นย่อย: เรียก Partial ตัวเองซ้ำ (Recursive) เพื่อแสดงทุกชั้น *@
+        @if (Model.Replies.Count > 0)
+        {
+            <div class="replies @(depth < 4 ? "ms-3 ms-md-4" : "")">
+                @foreach (var reply in Model.Replies)
+                {
+                    <partial name="_Comment" model="reply" view-data='new ViewDataDictionary(ViewData) { ["Depth"] = depth + 1 }' />
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,31 +1,124 @@
+/* ===================== ธีมหลักของ SASD Webboard ===================== */
+:root {
+    --brand: #4b3fa8;
+    --brand-dark: #362c85;
+    --brand-light: #efeefe;
+}
+
 html {
-  font-size: 14px;
+    font-size: 15px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-color: #f5f6fa;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.bg-brand {
+    background: linear-gradient(90deg, var(--brand-dark), var(--brand));
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.text-brand {
+    color: var(--brand);
+}
+
+/* กล่องหัวข้อด้านบนของหน้ารายการ */
+.page-hero {
+    background: linear-gradient(120deg, var(--brand-dark), var(--brand) 60%, #7b6ff0);
+    color: #fff;
+}
+
+/* การ์ดกระทู้ */
+.topic-card {
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.topic-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
+}
+
+.topic-card .card-title a {
+    color: #212529;
+}
+
+.topic-card .card-title a:hover {
+    color: var(--brand);
+}
+
+/* แท็ก */
+.tag-badge {
+    background-color: var(--brand-light);
+    color: var(--brand);
+    font-weight: 500;
+}
+
+.tag-badge:hover,
+.tag-badge.active {
+    background-color: var(--brand);
+    color: #fff;
+}
+
+/* เนื้อหากระทู้และความเห็น: คงการขึ้นบรรทัดใหม่ตามที่ผู้ใช้พิมพ์ */
+.topic-content,
+.comment-content {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.7;
+}
+
+.topic-content {
+    font-size: 1.05rem;
+}
+
+/* ความเห็นย่อย: มีเส้นด้านซ้ายแสดงลำดับชั้น */
+.comment-reply {
+    border-left: 3px solid var(--brand-light);
+    padding-left: .9rem;
+    margin-top: .5rem;
+}
+
+.comment-reply:hover {
+    border-left-color: var(--brand);
+}
+
+/* ไฮไลต์ความเห็นที่ถูกลิงก์มา (#comment-xx) */
+.comment:target > div {
+    background-color: #fff8e1;
+    border-radius: .5rem;
+}
+
+.list-group-item.active {
+    background-color: var(--brand);
+    border-color: var(--brand);
+}
+
+.btn-primary {
+    background-color: var(--brand);
+    border-color: var(--brand);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--brand-dark);
+    border-color: var(--brand-dark);
+}
+
+.page-link {
+    color: var(--brand);
+}
+
+.active > .page-link {
+    background-color: var(--brand);
+    border-color: var(--brand);
+}
+
+.layer-box {
+    background: #fff;
 }

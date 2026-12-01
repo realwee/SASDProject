@@ -1,0 +1,108 @@
+@model TopicDetailsViewModel
+@{
+    var topic = Model.Topic;
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="/">หน้าแรก</a></li>
+        <li class="breadcrumb-item"><a href="/rooms/@topic.RoomSlug">@topic.RoomName</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">@topic.Title</li>
+    </ol>
+</nav>
+
+@* ===================== ตัวกระทู้ ===================== *@
+<article class="card shadow-sm mb-4 @(topic.IsPinned ? "border-warning" : "")">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-3">
+            @if (topic.IsPinned)
+            {
+                <i class="bi bi-pin-angle-fill text-warning" title="กระทู้ปักหมุด"></i>
+            }
+            @topic.Title
+        </h1>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 small text-muted mb-3">
+            <span class="author-chip"><i class="bi bi-person-circle"></i> @topic.AuthorName</span>
+            <span title="@ThaiTime.Format(topic.CreatedAt)"><i class="bi bi-clock"></i> @ThaiTime.Format(topic.CreatedAt)</span>
+            @if (topic.UpdatedAt.HasValue)
+            {
+                <span class="fst-italic">(แก้ไขล่าสุด @ThaiTime.Relative(topic.UpdatedAt.Value))</span>
+            }
+            <span><i class="bi bi-eye"></i> @topic.ViewCount ครั้ง</span>
+            <a href="/rooms/@topic.RoomSlug" class="badge text-bg-light border text-decoration-none">@topic.RoomName</a>
+        </div>
+
+        <div class="topic-content mb-3">@topic.Content</div>
+
+        <div class="mb-3">
+            @foreach (var tag in topic.Tags)
+            {
+                <a href="/tags/@Uri.EscapeDataString(tag)" class="badge rounded-pill tag-badge text-decoration-none me-1">#@tag</a>
+            }
+        </div>
+
+        @* ปุ่มจัดการกระทู้: แสดงเฉพาะเจ้าของกระทู้หรือ Admin (API ตรวจสิทธิ์ซ้ำอีกชั้นเสมอ) *@
+        @if (User.CanModify(topic.AuthorId) || User.IsAdmin())
+        {
+            <div class="d-flex flex-wrap gap-2 border-top pt-3">
+                @if (User.CanModify(topic.AuthorId))
+                {
+                    <a href="/topics/@topic.Id/edit" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> แก้ไขกระทู้</a>
+                    <form method="post" action="/topics/@topic.Id/delete" onsubmit="return confirm('ยืนยันการลบกระทู้นี้? ความเห็นทั้งหมดจะถูกลบไปด้วย');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> ลบกระทู้</button>
+                    </form>
+                }
+                @if (User.IsAdmin())
+                {
+                    <form method="post" action="/topics/@topic.Id/pin">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-pin-angle"></i> @(topic.IsPinned ? "ยกเลิกปักหมุด" : "ปักหมุดกระทู้")
+                        </button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</article>
+
+@* ===================== ความเห็น ===================== *@
+<section id="comments">
+    <h2 class="h5 mb-3"><i class="bi bi-chat-left-text"></i> ความคิดเห็น (@topic.CommentCount)</h2>
+
+    @if (isLoggedIn)
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <form method="post" action="/comments/create">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="topicId" value="@topic.Id" />
+                    <label for="newComment" class="form-label fw-semibold">แสดงความคิดเห็นในฐานะ @User.Identity!.Name</label>
+                    <textarea id="newComment" name="content" class="form-control mb-2" rows="3" maxlength="5000" required placeholder="เขียนความคิดเห็นของคุณ..."></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-send"></i> ส่งความเห็น</button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-light border">
+            <a href="/account/login?returnUrl=@Uri.EscapeDataString($"/topics/{topic.Id}#comments")">เข้าสู่ระบบ</a>
+            หรือ <a href="/account/register">สมัครสมาชิก</a> เพื่อแสดงความคิดเห็น
+        </div>
+    }
+
+    @if (topic.Comments.Count == 0)
+    {
+        <p class="text-muted">ยังไม่มีความคิดเห็น มาเป็นคนแรกกันเถอะ!</p>
+    }
+
+    @* แสดงความเห็นแบบต้นไม้ด้วย Partial View ที่เรียกตัวเองซ้ำ (Recursive) *@
+    @foreach (var comment in topic.Comments)
+    {
+        <partial name="_Comment" model="comment" view-data='new ViewDataDictionary(ViewData) { ["Depth"] = 0 }' />
+    }
+</section>

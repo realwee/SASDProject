@@ -1,0 +1,29 @@
+@model TopicSummaryDto
+
+<div class="card topic-card shadow-sm mb-3 @(Model.IsPinned ? "border-warning" : "")">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h5 class="card-title mb-1">
+                @if (Model.IsPinned)
+                {
+                    <i class="bi bi-pin-angle-fill text-warning" title="กระทู้ปักหมุด"></i>
+                }
+                <a href="/topics/@Model.Id" class="stretched-link-title text-decoration-none">@Model.Title</a>
+            </h5>
+            <a href="/rooms/@Model.RoomSlug" class="badge text-bg-light border text-decoration-none flex-shrink-0">@Model.RoomName</a>
+        </div>
+
+        <p class="card-text text-secondary small mb-2">@Model.Excerpt</p>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 small text-muted">
+            <span><i class="bi bi-person"></i> @Model.AuthorName</span>
+            <span title="@ThaiTime.Format(Model.CreatedAt)"><i class="bi bi-clock"></i> @ThaiTime.Relative(Model.CreatedAt)</span>
+            <span><i class="bi bi-chat"></i> @Model.CommentCount ความเห็น</span>
+            <span><i class="bi bi-eye"></i> @Model.ViewCount</span>
+            @foreach (var tag in Model.Tags)
+            {
+                <a href="/tags/@Uri.EscapeDataString(tag)" class="badge rounded-pill tag-badge text-decoration-none">#@tag</a>
+            }
+        </div>
+    </div>
+</div>

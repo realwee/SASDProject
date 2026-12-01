@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SASDProject.DataAccess.Repositories;
 
 namespace SASDProject.DataAccess;
 
@@ -21,6 +22,13 @@ public static class DependencyInjection
                     })
                    // ตั้งชื่อตาราง/คอลัมน์แบบ snake_case ตามธรรมเนียม PostgreSQL เช่น parent_comment_id
                    .UseSnakeCaseNamingConvention());
+
+        // ลงทะเบียน Repository แบบ Scoped = 1 instance ต่อ 1 HTTP Request (ใช้ DbContext ตัวเดียวกัน)
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoomRepository, RoomRepository>();
+        services.AddScoped<ITopicRepository, TopicRepository>();
+        services.AddScoped<ICommentRepository, CommentRepository>();
+        services.AddScoped<ITagRepository, TagRepository>();
 
         return services;
     }

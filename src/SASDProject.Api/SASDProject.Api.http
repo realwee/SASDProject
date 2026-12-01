@@ -1,0 +1,48 @@
+# ทดสอบ REST API ได้จาก Visual Studio โดยตรง (กดปุ่ม "Send request" เหนือแต่ละ Request)
+@Api = http://localhost:5067
+
+### รายชื่อห้องทั้งหมด
+GET {{Api}}/api/rooms
+
+### รายชื่อแท็ก
+GET {{Api}}/api/tags
+
+### ค้นหากระทู้ในห้องเทคโนโลยี
+GET {{Api}}/api/topics?room=technology&page=1&pageSize=5
+
+### อ่านกระทู้ id=2 พร้อมความเห็นแบบ Nested
+GET {{Api}}/api/topics/2
+
+### เข้าสู่ระบบ (คัดลอก token ที่ได้ไปใส่ตัวแปร @Token ด้านล่าง)
+POST {{Api}}/api/auth/login
+Content-Type: application/json
+
+{
+  "usernameOrEmail": "somchai",
+  "password": "Demo@1234"
+}
+
+###
+@Token = วาง_token_ที่นี่
+
+### ตั้งกระทู้ใหม่ (ต้องมี Token)
+POST {{Api}}/api/topics
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "title": "ทดสอบตั้งกระทู้ผ่าน REST API",
+  "content": "เนื้อหากระทู้สำหรับทดสอบ API",
+  "roomId": 1,
+  "tags": ["#คำถาม", "dotnet"]
+}
+
+### ตอบกลับความเห็น id=1 ในกระทู้ id=2 (Nested Comment)
+POST {{Api}}/api/topics/2/comments
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "content": "ตอบกลับผ่าน API",
+  "parentCommentId": 1
+}
