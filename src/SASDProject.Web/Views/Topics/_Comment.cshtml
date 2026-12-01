@@ -6,11 +6,11 @@
     var canModify = User.CanModify(Model.AuthorId);
 }
 
-<div id="comment-@Model.Id" class="comment @(depth > 0 ? "comment-reply" : "card shadow-sm mb-3")">
+<div id="comment-@Model.Id" class="comment @(depth > 0 ? "comment-reply" : "card mb-3")">
     <div class="@(depth > 0 ? "py-2" : "card-body")">
         <div class="d-flex justify-content-between align-items-center mb-1">
             <div class="small">
-                <span class="fw-semibold"><i class="bi bi-person-circle"></i> @Model.AuthorName</span>
+                <span class="fw-semibold d-inline-flex align-items-center"><span class="avatar avatar-xs">@Model.AuthorName.Substring(0, 1)</span>@Model.AuthorName</span>
                 <span class="text-muted ms-2" title="@ThaiTime.Format(Model.CreatedAt)">@ThaiTime.Relative(Model.CreatedAt)</span>
                 @if (Model.UpdatedAt.HasValue)
                 {

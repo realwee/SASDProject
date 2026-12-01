@@ -6,46 +6,47 @@
     <title>@(ViewData["Title"] is string t ? $"{t} | " : "")SASD Webboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Anuphan:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-brand shadow-sm">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg">
             <div class="container">
-                <a class="navbar-brand fw-bold" href="/">
-                    <i class="bi bi-chat-square-text-fill me-1"></i> SASD Webboard
+                <a class="brand" href="/">
+                    <span class="brand-mark">ก</span>
+                    <span class="brand-text">กระดาน<b>SASD</b></span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="เปิดเมนู">
-                    <span class="navbar-toggler-icon"></span>
+                    <i class="bi bi-list fs-3"></i>
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> หน้าแรก</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/about"><i class="bi bi-diagram-3"></i> เกี่ยวกับระบบ</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/swagger" target="_blank"><i class="bi bi-braces"></i> REST API</a></li>
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-1">
+                        <li class="nav-item"><a class="nav-link" href="/">กระทู้ล่าสุด</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/about">เกี่ยวกับระบบ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/swagger" target="_blank">API <i class="bi bi-arrow-up-right small"></i></a></li>
                     </ul>
 
                     <!-- ช่องค้นหากระทู้ -->
-                    <form class="d-flex me-lg-3 my-2 my-lg-0" role="search" method="get" action="/">
-                        <input class="form-control form-control-sm me-2" type="search" name="search" placeholder="ค้นหากระทู้..."
-                               value="@Context.Request.Query["search"]" aria-label="ค้นหา" />
-                        <button class="btn btn-sm btn-light" type="submit"><i class="bi bi-search"></i></button>
+                    <form class="search-box me-lg-3 my-2 my-lg-0" role="search" method="get" action="/">
+                        <i class="bi bi-search"></i>
+                        <input type="search" name="search" placeholder="ค้นหากระทู้" value="@Context.Request.Query["search"]" aria-label="ค้นหา" />
                     </form>
 
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <a class="btn btn-sm btn-warning fw-semibold me-2" href="/topics/create"><i class="bi bi-pencil-square"></i> ตั้งกระทู้</a>
+                        <a class="btn btn-ink btn-sm me-2" href="/topics/create"><i class="bi bi-plus-lg"></i> ตั้งกระทู้</a>
                         <div class="dropdown">
-                            <button class="btn btn-sm btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle"></i> @User.Identity.Name
+                            <button class="btn btn-plain btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="avatar avatar-sm">@(User.Identity.Name?.Substring(0, 1))</span>
+                                @User.Identity.Name
                                 @if (User.IsAdmin())
                                 {
-                                    <span class="badge text-bg-danger ms-1">Admin</span>
+                                    <span class="role-pill">admin</span>
                                 }
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
@@ -62,19 +63,19 @@
                     }
                     else
                     {
-                        <a class="btn btn-sm btn-outline-light me-2" href="/account/login?returnUrl=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)">เข้าสู่ระบบ</a>
-                        <a class="btn btn-sm btn-warning fw-semibold" href="/account/register">สมัครสมาชิก</a>
+                        <a class="btn btn-plain btn-sm me-2" href="/account/login?returnUrl=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)">เข้าสู่ระบบ</a>
+                        <a class="btn btn-ink btn-sm" href="/account/register">สมัครสมาชิก</a>
                     }
                 </div>
             </div>
         </nav>
     </header>
 
-    <main class="container my-4 flex-grow-1">
+    <main class="container py-4 py-lg-5 flex-grow-1">
         @* ข้อความแจ้งเตือนครั้งเดียว (Flash Message) จาก TempData *@
         @if (TempData["FlashMessage"] is string flash)
         {
-            <div class="alert alert-@(TempData["FlashType"] ?? "info") alert-dismissible fade show" role="alert">
+            <div class="alert flash flash-@(TempData["FlashType"] ?? "info") alert-dismissible fade show" role="alert">
                 @flash
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="ปิด"></button>
             </div>
@@ -86,7 +87,7 @@
         }
         else
         {
-            <div class="row g-4">
+            <div class="row g-4 g-lg-5">
                 <div class="col-lg-9">
                     @RenderBody()
                 </div>
@@ -97,10 +98,10 @@
         }
     </main>
 
-    <footer class="border-top bg-white py-3 mt-auto">
-        <div class="container small text-muted d-flex flex-wrap justify-content-between gap-2">
-            <span>&copy; @DateTime.UtcNow.Year SASD Webboard · Final Project รายวิชา Software Architecture and System Design</span>
-            <span>ASP.NET Core MVC · Web API · EF Core · PostgreSQL</span>
+    <footer class="site-footer">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span><b>กระดานSASD</b> · Final Project วิชา Software Architecture and System Design</span>
+            <span class="mono">MVC → REST API → EF Core → PostgreSQL</span>
         </div>
     </footer>
 

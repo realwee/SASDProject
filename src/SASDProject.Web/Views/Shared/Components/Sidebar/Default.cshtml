@@ -1,34 +1,34 @@
 @model SidebarViewModel
 
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-white fw-semibold"><i class="bi bi-grid"></i> ห้องทั้งหมด</div>
-    <div class="list-group list-group-flush">
-        <a href="/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center @(Model.CurrentRoom == null && Model.CurrentTag == null ? "active" : "")">
-            <span><i class="bi bi-collection me-2"></i>ทุกห้อง</span>
-            <span class="badge rounded-pill text-bg-secondary">@Model.Rooms.Sum(r => r.TopicCount)</span>
+<div class="side-block">
+    <h3 class="side-title">ห้อง</h3>
+    <nav class="room-nav">
+        <a href="/" class="@(Model.CurrentRoom == null && Model.CurrentTag == null ? "active" : "")">
+            <span>ทุกห้อง</span><span class="count">@Model.Rooms.Sum(r => r.TopicCount)</span>
         </a>
         @foreach (var room in Model.Rooms)
         {
-            <a href="/rooms/@room.Slug" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center @(Model.CurrentRoom == room.Slug ? "active" : "")">
-                <span><i class="bi @(room.Icon ?? "bi-folder") me-2"></i>@room.Name</span>
-                <span class="badge rounded-pill text-bg-secondary">@room.TopicCount</span>
+            <a href="/rooms/@room.Slug" class="@(Model.CurrentRoom == room.Slug ? "active" : "")">
+                <span><i class="bi @(room.Icon ?? "bi-folder")"></i> @room.Name</span><span class="count">@room.TopicCount</span>
             </a>
+        }
+    </nav>
+</div>
+
+<div class="side-block">
+    <h3 class="side-title">แท็กยอดนิยม</h3>
+    @if (Model.Tags.Count == 0)
+    {
+        <span class="text-muted small">ยังไม่มีแท็ก</span>
+    }
+    <div class="tag-cloud">
+        @foreach (var tag in Model.Tags)
+        {
+            <a href="/tags/@Uri.EscapeDataString(tag.Name)" class="tag @(Model.CurrentTag == tag.Name ? "active" : "")">#@tag.Name <small>@tag.TopicCount</small></a>
         }
     </div>
 </div>
 
-<div class="card shadow-sm">
-    <div class="card-header bg-white fw-semibold"><i class="bi bi-tags"></i> แท็กยอดนิยม</div>
-    <div class="card-body">
-        @if (Model.Tags.Count == 0)
-        {
-            <span class="text-muted small">ยังไม่มีแท็ก</span>
-        }
-        @foreach (var tag in Model.Tags)
-        {
-            <a href="/tags/@Uri.EscapeDataString(tag.Name)" class="badge rounded-pill tag-badge text-decoration-none me-1 mb-2 @(Model.CurrentTag == tag.Name ? "active" : "")">
-                #@tag.Name <span class="opacity-75">@tag.TopicCount</span>
-            </a>
-        }
-    </div>
+<div class="side-note">
+    <b>เคล็ดลับ</b> กดที่แท็กใต้กระทู้เพื่อดูกระทู้เรื่องเดียวกันทั้งหมด
 </div>

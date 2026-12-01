@@ -13,7 +13,7 @@
 </nav>
 
 @* ===================== ตัวกระทู้ ===================== *@
-<article class="card shadow-sm mb-4 @(topic.IsPinned ? "border-warning" : "")">
+<article class="card mb-4 @(topic.IsPinned ? "border-warning" : "")">
     <div class="card-body p-4">
         <h1 class="h3 mb-3">
             @if (topic.IsPinned)
@@ -24,14 +24,14 @@
         </h1>
 
         <div class="d-flex flex-wrap align-items-center gap-3 small text-muted mb-3">
-            <span class="author-chip"><i class="bi bi-person-circle"></i> @topic.AuthorName</span>
+            <span class="author-chip d-inline-flex align-items-center"><span class="avatar avatar-sm">@topic.AuthorName.Substring(0, 1)</span>@topic.AuthorName</span>
             <span title="@ThaiTime.Format(topic.CreatedAt)"><i class="bi bi-clock"></i> @ThaiTime.Format(topic.CreatedAt)</span>
             @if (topic.UpdatedAt.HasValue)
             {
                 <span class="fst-italic">(แก้ไขล่าสุด @ThaiTime.Relative(topic.UpdatedAt.Value))</span>
             }
             <span><i class="bi bi-eye"></i> @topic.ViewCount ครั้ง</span>
-            <a href="/rooms/@topic.RoomSlug" class="badge text-bg-light border text-decoration-none">@topic.RoomName</a>
+            <a href="/rooms/@topic.RoomSlug" class="room-link">@topic.RoomName</a>
         </div>
 
         <div class="topic-content mb-3">@topic.Content</div>
@@ -39,7 +39,7 @@
         <div class="mb-3">
             @foreach (var tag in topic.Tags)
             {
-                <a href="/tags/@Uri.EscapeDataString(tag)" class="badge rounded-pill tag-badge text-decoration-none me-1">#@tag</a>
+                <a href="/tags/@Uri.EscapeDataString(tag)" class="tag me-1">#@tag</a>
             }
         </div>
 
@@ -75,7 +75,7 @@
 
     @if (isLoggedIn)
     {
-        <div class="card shadow-sm mb-4">
+        <div class="card mb-4">
             <div class="card-body">
                 <form method="post" action="/comments/create">
                     @Html.AntiForgeryToken()
