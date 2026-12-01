@@ -1,7 +1,7 @@
 /* =====================================================================
    กระดานSASD: ธีม "กระดาษ + หมึก"
    - พื้นหลังสีกระดาษอุ่น ตัวหนังสือสีหมึก เส้นขอบบาง ไม่ใช้เงาฟุ้ง/ไล่สี
-   - ฟอนต์: Anuphan (หัวข้อ), IBM Plex Sans Thai (เนื้อหา), IBM Plex Mono (ตัวเลข/โค้ด)
+   - ฟอนต์: IBM Plex Sans Thai ทั้งเว็บ
    - สีหลักเขียวเข้ม + สีเน้นส้มอิฐ
    ===================================================================== */
 :root {
@@ -18,8 +18,8 @@
     --accent-soft: #fbe6dc;
     --radius: 10px;
     --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
-    --font-head: "Anuphan", "IBM Plex Sans Thai", system-ui, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --font-head: "IBM Plex Sans Thai", system-ui, sans-serif;
+    --font-mono: "IBM Plex Sans Thai", system-ui, sans-serif;
 
     /* ปรับตัวแปรของ Bootstrap ให้เข้ากับธีม */
     --bs-body-font-family: var(--font-body);
@@ -49,7 +49,7 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
 }
 
 a { text-underline-offset: 3px; }
-code, .mono { font-family: var(--font-mono); font-size: .88em; }
+code, .mono { font-family: var(--font-mono); font-size: .9em; font-weight: 500; }
 code { color: var(--accent); background: var(--accent-soft); padding: .05em .35em; border-radius: 4px; }
 ::selection { background: var(--accent-soft); }
 
